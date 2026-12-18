@@ -1,0 +1,18 @@
+{
+  "name": "threads-insight-studio-official-api",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Local-first Threads analytics, automated performance audit, growth tracker & minimalist idea bank powered by the official Meta Threads Graph API v1.0.",
+  "scripts": {
+    "setup": "node scripts/setup-wizard.mjs",
+    "install:app": "npm --prefix app install",
+    "dev": "npm --prefix app run dev",
+    "landing": "node scripts/serve-landing.mjs",
+    "build": "npm --prefix app run build",
+    "typecheck": "npm --prefix app run typecheck",
+    "sync": "node scripts/sync-threads.mjs",
+    "threads:token": "node scripts/threads-token.mjs",
+    "audit": "node scripts/generate-audit.mjs"
+  }
+}

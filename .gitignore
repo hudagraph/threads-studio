@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+app/node_modules/
+
+# Build outputs
+app/dist/
+dist/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Personal synced Threads data & local profile (keep folder via .gitkeep)
+data/posts.json
+data/snapshots.json
+data/ideas.json
+data/profile.json
+data/settings.json
+
+# Generated personal audit reports & exports
+reports/*.md
+exports/
+
+# Optional local custom hero portrait & raw source screenshots
+app/public/hero-custom.*
+screenshoot-panduan/
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

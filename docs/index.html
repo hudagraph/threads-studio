@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Threads Insight Studio Official API — Panduan &amp; Showcase Open-Source</title>
+    <meta
+      name="description"
+      content="Dashboard analitik Threads local-first, 100% gratis, dan otomatis berbasis Meta Threads Graph API v1.0. Lengkap dengan panduan langkah demi langkah untuk pemula."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>Threads Insight Studio</strong>
+            <small>Official API · Open Source</small>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navigasi utama">
+          <a href="#fitur">Fitur</a>
+          <a href="#showcase">Showcase</a>
+          <a href="#mulai">Panduan Mulai</a>
+          <a href="#meta-api">Setup Meta API</a>
+          <a href="#setup-wizard">Setup Wizard</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            href="https://github.com/hudagraph/threads-insight-studio-official-api"
+            target="_blank"
+            rel="noreferrer"
+            class="btn btn-outline btn-sm"
+          >
+            GitHub
+          </a>
+          <a href="#mulai" class="btn btn-primary btn-sm">Mulai Setup</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="container">
+          <div class="studio-card hero-card">
+            <div class="hero-copy">
+              <div class="pill-row">
+                <span class="pill pill-dark">Meta Threads Graph API v1.0</span>
+                <span class="pill">100% Gratis &amp; Lokal</span>
+                <span class="pill">Tanpa App Review</span>
+                <span class="pill">Lisensi MIT</span>
+              </div>
+
+              <h1>Dashboard Analitik Threads Pribadi di Laptopmu Sendiri.</h1>
+              <p class="hero-lead">
+                Pantau <strong>Views (7/30/90 hari)</strong>, <strong>Audit Performa Otomatis</strong>
+                tanpa tag manual, kurva <strong>Growth</strong>, dan <strong>Bank Ide &lt; 300 karakter</strong>
+                dengan AI Prompt Studio — cukup modal Node.js di laptop tanpa biaya server atau database cloud.
+              </p>
+
+              <div class="hero-cta-row">
+                <a href="#mulai" class="btn btn-primary">Ikuti Panduan Mulai (10 Menit) &darr;</a>
+                <a href="#showcase" class="btn btn-outline">Lihat 6 Layar Dashboard</a>
+              </div>
+
+              <div class="quick-cmd-box">
+                <span class="quick-cmd-label">Setup Wizard 1 Perintah:</span>
+                <code>npm run setup</code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy="npm run setup"
+                  aria-label="Salin perintah npm run setup"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-preview">
+              <button
+                type="button"
+                class="shot-frame shot-zoomable"
+                data-lightbox-src="./assets/showcase/01-dashboard-overview.webp"
+                data-lightbox-caption="Overview 1 Layar — Ringkasan KPI, Views 7/30/90 hari, grafik Smooth Bezier, dan Pola Terbaik Saat Ini."
+              >
+                <img
+                  src="./assets/showcase/01-dashboard-overview.webp"
+                  alt="Preview Dashboard Overview Threads Insight Studio"
+                />
+                <span class="zoom-badge">Klik untuk perbesar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FITUR UTAMA -->
+      <section id="fitur" class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Kenapa Dibuat Ramping</span>
+            <h2>Fokus ke Insight Nyata, Nol Kerumitan Teknis</h2>
+            <p>
+              Dirancang buat kreator &amp; builder yang ingin serius membaca data Threads tanpa
+              harus sewa server, tanpa isi tag manual satu per satu, dan tanpa khawatir token bocor.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-num">01</div>
+              <h3>API Resmi Meta, Tanpa App Review</h3>
+              <p>
+                Pakai mode <strong>Development + Threads Tester</strong> resmi dari Meta. Akun
+                pribadimu langsung bisa tarik metrik views, likes, replies, reposts, quotes, shares,
+                dan followers secara gratis.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-num">02</div>
+              <h3>Audit Performa 100% Otomatis</h3>
+              <p>
+                Setiap post langsung dipecah otomatis berdasarkan <strong>Format Media</strong>,
+                <strong>Jam Posting (WIB)</strong>, <strong>Panjang Teks</strong>, dan
+                <strong>Pertanyaan (?) vs Pernyataan</strong> — nol tagging manual.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-num">03</div>
+              <h3>Bank Ide &amp; AI Ide Studio (.md / .json)</h3>
+              <p>
+                Copy prompt yang sudah membawa <strong>Top 3 Post</strong> &amp; pola menangmu ke
+                ChatGPT/Claude/Gemini, lalu paste hasilnya atau import file <code>.md</code> /
+                <code>.json</code> sekaligus dengan guard <code>&lt; 300</code> karakter.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-num">04</div>
+              <h3>Aman di Laptop + Mode Demo Instan</h3>
+              <p>
+                Token disimpan lokal di <code>.env</code> (tidak pernah masuk browser bundle). Mau
+                intip tampilannya dulu sebelum daftar Meta Developer? Tersedia tombol
+                <strong>Coba Data Demo</strong>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHOWCASE GALLERY -->
+      <section id="showcase" class="section">
+        <div class="container">
+          <div class="studio-card section-card">
+            <div class="section-head compact">
+              <span class="eyebrow">Tour Antarmuka</span>
+              <h2>Semua Menu Utama di Dalam Dashboard</h2>
+              <p>Pilih tab di bawah untuk melihat masing-masing layar, lalu klik gambar untuk zoom penuh.</p>
+            </div>
+
+            <div class="tab-bar" role="tablist" aria-label="Showcase menu dashboard">
+              <button type="button" class="tab-btn is-active" data-showcase="0" role="tab" aria-selected="true">
+                Overview 1 Layar
+              </button>
+              <button type="button" class="tab-btn" data-showcase="1" role="tab" aria-selected="false">
+                Audit Performa
+              </button>
+              <button type="button" class="tab-btn" data-showcase="2" role="tab" aria-selected="false">
+                Growth Tracker
+              </button>
+              <button type="button" class="tab-btn" data-showcase="3" role="tab" aria-selected="false">
+                Bank Ide
+              </button>
+              <button type="button" class="tab-btn" data-showcase="4" role="tab" aria-selected="false">
+                AI Ide Studio
+              </button>
+              <button type="button" class="tab-btn" data-showcase="5" role="tab" aria-selected="false">
+                Ilustrasi &amp; Crop
+              </button>
+            </div>
+
+            <div class="showcase-stage">
+              <div class="showcase-meta">
+                <h3 id="showcase-title">Overview 1 Layar Desktop</h3>
+                <p id="showcase-desc">
+                  Ringkasan Followers, pilihan Views 7 / 30 / 90 hari, grafik tren Smooth Bezier,
+                  kartu Pola Terbaik Saat Ini, dan daftar post yang bisa diurutkan dari Terbaru, Views,
+                  ER %, atau Shares tanpa perlu scroll keluar layar.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                id="showcase-zoom-trigger"
+                class="shot-frame shot-zoomable showcase-img-wrap"
+                data-lightbox-src="./assets/showcase/01-dashboard-overview.webp"
+                data-lightbox-caption="Overview 1 Layar — Ringkasan KPI, Views 7/30/90 hari, grafik Smooth Bezier, dan Pola Terbaik Saat Ini."
+              >
+                <img
+                  id="showcase-img"
+                  src="./assets/showcase/01-dashboard-overview.webp"
+                  alt="Overview 1 Layar Desktop"
+                />
+                <span class="zoom-badge">Klik gambar untuk perbesar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANDUAN MULAI DARI NOL -->
+      <section id="mulai" class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Panduan Pemula</span>
+            <h2>Mulai dari Nol Sampai Siap Pakai</h2>
+            <p>
+              Tidak perlu pengalaman developer. Mulai dari persiapan di laptop, ambil 3 kredensial
+              dari Meta, lalu jalankan <strong>Setup Wizard</strong> di bawah — rata-rata selesai
+              dalam 10–15 menit.
+            </p>
+          </div>
+
+          <div class="steps-grid steps-grid-3">
+            <!-- Step 0 -->
+            <div class="step-card">
+              <div class="step-badge">Langkah 0</div>
+              <h3>Install Node.js (Gratis)</h3>
+              <p>
+                Unduh dan install <strong>Node.js versi LTS (20+)</strong> dari situs resmi
+                <a href="https://nodejs.org/" target="_blank" rel="noreferrer">nodejs.org</a>.
+                Setelah selesai, buka Terminal / PowerShell dan pastikan perintah ini memunculkan versi:
+              </p>
+              <div class="code-line">
+                <code>node -v</code>
+                <button type="button" class="copy-btn" data-copy="node -v">Copy</button>
+              </div>
+            </div>
+
+            <!-- Step 1 -->
+            <div class="step-card">
+              <div class="step-badge">Langkah 1</div>
+              <h3>Unduh Project ke Laptop</h3>
+              <p>Pilih cara paling nyaman — tidak wajib mengerti Git:</p>
+              <div class="mini-tabs" data-group="download-method">
+                <button type="button" class="mini-tab is-active" data-target="dl-zip">
+                  Download ZIP (Tanpa Git)
+                </button>
+                <button type="button" class="mini-tab" data-target="dl-git">
+                  Pakai Git Clone
+                </button>
+              </div>
+              <div id="dl-zip" class="mini-panel is-active">
+                <ol class="compact-list">
+                  <li>
+                    Buka <a href="https://github.com/hudagraph/threads-insight-studio-official-api" target="_blank" rel="noreferrer"><strong>repo GitHub</strong></a>, klik tombol hijau <strong>Code &rarr; Download ZIP</strong>.
+                  </li>
+                  <li>Ekstrak file <code>.zip</code> ke folder pilihanmu (mis. <code>Documents\threads</code>).</li>
+                  <li>
+                    <strong>Windows:</strong> buka folder &rarr; klik kanan di area kosong &rarr;
+                    <strong>Open in Terminal</strong>. <strong>Mac:</strong> buka Terminal, ketik
+                    <code>cd </code> lalu seret folder hasil ekstrak ke jendela Terminal.
+                  </li>
+                </ol>
+              </div>
+              <div id="dl-git" class="mini-panel">
+                <div class="code-line">
+                  <code>git clone https://github.com/hudagraph/threads-insight-studio-official-api.git &amp;&amp; cd threads-insight-studio-official-api</code>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="git clone https://github.com/hudagraph/threads-insight-studio-official-api.git && cd threads-insight-studio-official-api"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-card">
+              <div class="step-badge">Langkah 2</div>
+              <h3>Ambil 3 Data dari Meta API</h3>
+              <p>
+                Ikuti <a href="#meta-api"><strong>Panduan Visual Setup Meta API</strong></a> tepat di
+                bawah ini untuk menyalin 3 data gratis akunmu: <strong>App ID</strong>,
+                <strong>App Secret</strong>, dan <strong>Access Token</strong> (lalu lanjut ke
+                <a href="#setup-wizard"><strong>Setup Wizard</strong></a>).
+              </p>
+              <p class="muted-note">
+                Mau intip tampilan dashboard dulu sebelum bikin token? Langsung loncat ke
+                <a href="#setup-wizard"><strong>Setup Wizard</strong></a>, tekan <strong>Enter</strong>
+                untuk lewati token, lalu klik <strong>Coba Data Demo</strong> di browser.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANDUAN VISUAL META THREADS API (14 SCREENSHOT) -->
+      <section id="meta-api" class="section">
+        <div class="container">
+          <div class="studio-card section-card">
+            <div class="section-head compact">
+              <span class="eyebrow">Panduan Visual Step-by-Step</span>
+              <h2>Setup Meta Threads API Resmi (Tanpa App Review)</h2>
+              <p>
+                Cukup ~10 menit dan 100% gratis. Ikuti 5 tahap di bawah persis sesuai kotak merah pada
+                masing-masing screenshot (klik gambar untuk memperbesar).
+              </p>
+            </div>
+
+            <!-- TAHAP 1: Interactive 7-slide stepper for screenshots 07-13 -->
+            <div class="phase-block">
+              <div class="phase-head">
+                <div>
+                  <span class="phase-tag">Tahap 1 · 7 Layar Singkat</span>
+                  <h3>Buat App Baru di Meta for Developers</h3>
+                </div>
+                <a href="https://developers.facebook.com/" target="_blank" rel="noreferrer" class="btn btn-outline btn-xs">
+                  Buka Meta Developers &nearr;
+                </a>
+              </div>
+
+              <div class="wizard-viewer">
+                <div class="wizard-toolbar">
+                  <div class="wizard-step-info">
+                    <span id="meta-step-pill" class="step-pill">Langkah 1.1 / 1.7</span>
+                    <strong id="meta-step-title">Klik tombol hijau "Buat Aplikasi"</strong>
+                  </div>
+                  <div class="wizard-controls">
+                    <button type="button" id="meta-prev" class="btn btn-outline btn-xs">&larr; Sebelumnya</button>
+                    <button type="button" id="meta-next" class="btn btn-primary btn-xs">Berikutnya &rarr;</button>
+                  </div>
+                </div>
+
+                <p id="meta-step-desc" class="wizard-desc">
+                  Login ke Meta for Developers memakai akun Facebook yang terhubung, buka menu Aplikasi
+                  Saya, lalu klik <strong>Buat Aplikasi</strong> di pojok kanan atas.
+                </p>
+
+                <button
+                  type="button"
+                  id="meta-zoom-trigger"
+                  class="shot-frame shot-zoomable"
+                  data-lightbox-src="./assets/setup-meta/07.webp"
+                  data-lightbox-caption="Tahap 1.1 — Klik tombol Buat Aplikasi di Meta for Developers."
+                >
+                  <img
+                    id="meta-step-img"
+                    src="./assets/setup-meta/07.webp"
+                    alt="Tahap 1.1 Buat Aplikasi Meta"
+                    loading="lazy"
+                  />
+                  <span class="zoom-badge">Klik untuk perbesar</span>
+                </button>
+
+                <div class="thumb-strip" id="meta-thumbs" aria-label="Pilih sub-langkah buat aplikasi"></div>
+              </div>
+            </div>
+
+            <!-- TAHAP 2: 14 & 15 -->
+            <div class="phase-block">
+              <div class="phase-head">
+                <div>
+                  <span class="phase-tag">Tahap 2 · Permissions</span>
+                  <h3>Aktifkan Izin <code>threads_basic</code> &amp; <code>threads_manage_insights</code></h3>
+                </div>
+              </div>
+
+              <div class="two-shot-grid">
+                <figure class="shot-card">
+                  <button
+                    type="button"
+                    class="shot-frame shot-zoomable"
+                    data-lightbox-src="./assets/setup-meta/14.webp"
+                    data-lightbox-caption="Tahap 2.1 — Buka menu Kasus penggunaan -> klik Sesuaikan pada Akses Threads API."
+                  >
+                    <img
+                      src="./assets/setup-meta/14.webp"
+                      alt="Buka Kasus Penggunaan lalu klik Sesuaikan"
+                      loading="lazy"
+                    />
+                    <span class="zoom-badge">Perbesar</span>
+                  </button>
+                  <figcaption>
+                    <strong>2.1 Buka menu Kasus penggunaan</strong> — Di bagian
+                    <em>Akses Threads API</em>, klik tombol <strong>Sesuaikan</strong>.
+                  </figcaption>
+                </figure>
+
+                <figure class="shot-card">
+                  <button
+                    type="button"
+                    class="shot-frame shot-zoomable"
+                    data-lightbox-src="./assets/setup-meta/15.webp"
+                    data-lightbox-caption="Tahap 2.2 — Pastikan threads_basic dan threads_manage_insights berstatus Siap untuk pengujian."
+                  >
+                    <img
+                      src="./assets/setup-meta/15.webp"
+                      alt="Aktifkan threads_basic dan threads_manage_insights"
+                      loading="lazy"
+                    />
+                    <span class="zoom-badge">Perbesar</span>
+                  </button>
+                  <figcaption>
+                    <strong>2.2 Aktifkan 2 izin wajib</strong> — Pastikan
+                    <code>threads_basic</code> dan <code>threads_manage_insights</code> klik
+                    <strong>+ Tambahkan</strong> hingga berstatus <em>Siap untuk pengujian</em>.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <!-- TAHAP 3: 16 & 17 -->
+            <div class="phase-block">
+              <div class="phase-head">
+                <div>
+                  <span class="phase-tag">Tahap 3 · Threads Tester</span>
+                  <h3>Daftarkan Akun Threads Kamu sebagai Penguji</h3>
+                </div>
+              </div>
+
+              <div class="two-shot-grid">
+                <figure class="shot-card">
+                  <button
+                    type="button"
+                    class="shot-frame shot-zoomable"
+                    data-lightbox-src="./assets/setup-meta/16.webp"
+                    data-lightbox-caption="Tahap 3.1 — Buka Peran aplikasi -> Peran -> klik Tambahkan Orang."
+                  >
+                    <img
+                      src="./assets/setup-meta/16.webp"
+                      alt="Menu Peran Aplikasi Tambahkan Orang"
+                      loading="lazy"
+                    />
+                    <span class="zoom-badge">Perbesar</span>
+                  </button>
+                  <figcaption>
+                    <strong>3.1 Buka Peran aplikasi &rarr; Peran</strong> — Klik tombol biru
+                    <strong>Tambahkan Orang</strong> di kanan atas.
+                  </figcaption>
+                </figure>
+
+                <figure class="shot-card">
+                  <button
+                    type="button"
+                    class="shot-frame shot-zoomable"
+                    data-lightbox-src="./assets/setup-meta/17.webp"
+                    data-lightbox-caption="Tahap 3.2 — Pilih Penguji Threads, ketik username Threads kamu, lalu klik Tambahkan."
+                  >
+                    <img
+                      src="./assets/setup-meta/17.webp"
+                      alt="Pilih Penguji Threads dan masukkan username"
+                      loading="lazy"
+                    />
+                    <span class="zoom-badge">Perbesar</span>
+                  </button>
+                  <figcaption>
+                    <strong>3.2 Pilih "Penguji Threads" (Threads Tester)</strong> — Cari username
+                    akun Threads kamu, pilih dari daftar, lalu klik <strong>Tambahkan</strong>.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <!-- TAHAP 4: 18 (CRITICAL!) -->
+            <div class="phase-block phase-critical">
+              <div class="phase-head">
+                <div>
+                  <span class="phase-tag phase-tag-dark">Tahap 4 · WAJIB DILAKUKAN</span>
+                  <h3>Accept Undangan di Aplikasi / Web Threads</h3>
+                </div>
+                <a href="https://www.threads.com/settings/website_permissions" target="_blank" rel="noreferrer" class="btn btn-outline btn-xs">
+                  Buka Website Permissions &nearr;
+                </a>
+              </div>
+
+              <div class="critical-split">
+                <div class="critical-copy">
+                  <p>
+                    <strong>90% pemula gagal di sini karena melewatkan langkah ini.</strong> Setelah
+                    menambahkan username di Tahap 3, kamu wajib membuka akun Threads-mu sendiri
+                    (lewat web atau HP) dan menerima undangan tester:
+                  </p>
+                  <ol class="compact-list">
+                    <li>
+                      Masuk ke <strong>Settings &rarr; Account &rarr; Website permissions &rarr; Invites</strong>
+                      <em>(atau Pengaturan &rarr; Akun &rarr; Izin Situs Web &rarr; Undangan)</em>.
+                    </li>
+                    <li>
+                      Klik tombol <strong>Accept</strong> di samping nama aplikasi yang kamu buat tadi.
+                    </li>
+                  </ol>
+                  <p class="muted-note">
+                    Tanpa menekan <strong>Accept</strong>, Meta akan menolak saat kamu men-generate token.
+                  </p>
+                </div>
+
+                <figure class="shot-card">
+                  <button
+                    type="button"
+                    class="shot-frame shot-zoomable"
+                    data-lightbox-src="./assets/setup-meta/18.webp"
+                    data-lightbox-caption="Tahap 4 — Klik Accept di Threads Website permissions -> Invites."
+                  >
+                    <img
+                      src="./assets/setup-meta/18.webp"
+                      alt="Klik Accept di Website Permissions Invites Threads"
+                      loading="lazy"
+                    />
+                    <span class="zoom-badge">Perbesar</span>
+                  </button>
+                </figure>
+              </div>
+            </div>
+
+            <!-- TAHAP 5: 19 & 20 -->
+            <div class="phase-block">
+              <div class="phase-head">
+                <div>
+                  <span class="phase-tag">Tahap 5 · Kredensial .env</span>
+                  <h3>Salin App ID, App Secret, &amp; Generate Access Token</h3>
+                </div>
+              </div>
+
+              <div class="two-shot-grid">
+                <figure class="shot-card">
+                  <button
+                    type="button"
+                    class="shot-frame shot-zoomable"
+                    data-lightbox-src="./assets/setup-meta/19.webp"
+                    data-lightbox-caption="Tahap 5.1 — Buka menu Pengaturan Threads API, salin ID & Rahasia aplikasi, lalu klik Buat Token Akses."
+                  >
+                    <img
+                      src="./assets/setup-meta/19.webp"
+                      alt="Pengaturan Threads API App ID, App Secret, dan Buat Token Akses"
+                      loading="lazy"
+                    />
+                    <span class="zoom-badge">Perbesar</span>
+                  </button>
+                  <figcaption>
+                    <strong>5.1 Buka tab Pengaturan</strong> — Salin <strong>ID aplikasi Threads</strong>
+                    &amp; klik <em>Tampilkan</em> untuk menyalin <strong>Rahasia aplikasi Threads</strong>.
+                    Di bagian bawah (Generator Token Pengguna), klik <strong>Buat Token Akses</strong>.
+                  </figcaption>
+                </figure>
+
+                <figure class="shot-card">
+                  <button
+                    type="button"
+                    class="shot-frame shot-zoomable"
+                    data-lightbox-src="./assets/setup-meta/20.webp"
+                    data-lightbox-caption="Tahap 5.2 — Centang Saya mengerti lalu klik Salin Token. Jangan bagikan token ke siapa pun!"
+                  >
+                    <img
+                      src="./assets/setup-meta/20.webp"
+                      alt="Salin Access Token Threads API"
+                      loading="lazy"
+                    />
+                    <span class="zoom-badge">Perbesar</span>
+                  </button>
+                  <figcaption>
+                    <strong>5.2 Salin Access Token</strong> — Centang <em>Saya mengerti</em> lalu klik
+                    <strong>Salin</strong>. Setelah punya 3 data ini, lanjut ke bagian
+                    <a href="#setup-wizard"><strong>Setup Wizard</strong></a> di bawah.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETUP WIZARD DI TERMINAL -->
+      <section id="setup-wizard" class="section">
+        <div class="container">
+          <div class="studio-card section-card">
+            <div class="wizard-layout">
+              <div class="wizard-guide">
+                <span class="eyebrow">Langkah Terakhir · 1 Perintah</span>
+                <h2>Setup Wizard di Terminal (Tanpa Edit <code>.env</code> Manual)</h2>
+                <p class="wizard-lead">
+                  Setelah menyalin <strong>App ID</strong>, <strong>App Secret</strong>, dan
+                  <strong>Access Token</strong> dari <a href="#meta-api">Tahap 5</a>, kamu
+                  <strong>tidak perlu membuka Notepad atau membuat file <code>.env</code> sendiri</strong>.
+                  Cukup jalankan 1 perintah di terminal dan tempel langsung saat ditanya:
+                </p>
+
+                <div class="code-stack">
+                  <div class="code-line">
+                    <code>npm run setup</code>
+                    <button type="button" class="copy-btn" data-copy="npm run setup">Copy</button>
+                  </div>
+
+                  <ol class="wizard-checklist">
+                    <li>
+                      <strong>Tunggu instalasi otomatis [1/4]:</strong> terminal otomatis menginstall
+                      dependency dashboard (~30 detik).
+                    </li>
+                    <li>
+                      <strong>Tempel 3 kredensial di terminal [2/4]:</strong> saat muncul baris pertanyaan
+                      <code>1)</code>, <code>2)</code>, dan <code>3)</code>, tekan
+                      <strong>Ctrl+V</strong> (atau <strong>klik kanan</strong> di Windows PowerShell)
+                      lalu tekan <strong>Enter</strong>.
+                    </li>
+                    <li>
+                      <strong>Verifikasi &amp; tarik data otomatis [3/4 &amp; 4/4]:</strong> wizard
+                      membuat file <code>.env</code> asli, upgrade token jadi awet <strong>60 hari</strong>,
+                      dan menarik 30 post pertamamu.
+                    </li>
+                  </ol>
+
+                  <div class="code-line">
+                    <code>npm run dev</code>
+                    <button type="button" class="copy-btn" data-copy="npm run dev">Copy</button>
+                  </div>
+                  <p class="code-hint">
+                    Setelah setup selesai, jalankan <code>npm run dev</code> lalu buka
+                    <strong><code>http://localhost:5173</code></strong> di browser.
+                  </p>
+
+                  <div class="code-line">
+                    <code>npm run setup -- --check</code>
+                    <button type="button" class="copy-btn" data-copy="npm run setup -- --check">Copy</button>
+                  </div>
+                  <p class="code-hint">
+                    Gunakan perintah ini kapan saja untuk diagnosa status Node.js &amp; koneksi
+                    <code>.env</code> (token otomatis disensor).
+                  </p>
+                </div>
+              </div>
+
+              <div class="terminal-window" aria-label="Simulasi tampilan terminal Setup Wizard">
+                <div class="terminal-topbar">
+                  <span class="t-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span>Terminal — Threads Insight Studio Setup Wizard</span>
+                </div>
+                <pre class="terminal-screen"><code><span class="t-cmd">$ npm run setup</span>
+
+<span class="t-ok">[OK] Node.js v20+ siap.</span>
+<span class="t-muted">[1/4]</span> Menginstall dependency dashboard di folder app/...
+<span class="t-ok">[OK] Dependency dashboard berhasil terinstall.</span>
+
+<span class="t-muted">[2/4] Konfigurasi Kredensial Meta Threads API (.env)</span>
+Tidak perlu edit .env manual — paste langsung (Ctrl+V / klik kanan) + ENTER:
+
+<span class="t-ask">1) Paste ID aplikasi Threads (THREADS_APP_ID):</span> <span class="t-val">1234567890123456</span> &crarr;
+<span class="t-ask">2) Paste Rahasia aplikasi Threads (THREADS_APP_SECRET):</span> <span class="t-val">a1b2c3d4e5f6...</span> &crarr;
+<span class="t-ask">3) Paste Token Akses THAA... (THREADS_ACCESS_TOKEN):</span> <span class="t-val">THAATpdp...</span> &crarr;
+
+<span class="t-ok">[OK] Kredensial berhasil disimpan ke file .env (aman di .gitignore).</span>
+
+<span class="t-muted">[3/4]</span> Memverifikasi koneksi ke akun Threads...
+Terkoneksi ke Threads: @username_kamu (user_id: 4123...)
+Berhasil upgrade ke long-lived token (berlaku 60 hari)
+
+<span class="t-muted">[4/4]</span> Menarik data post &amp; metrik pertama dari Threads API...
+Ditarik: 30 item | Total post tersimpan di data/posts.json
+
+============================================================
+  <span class="t-ok">Setup Selesai! Semua Siap Dipakai</span>
+============================================================
+Jalankan: <span class="t-cmd">npm run dev</span>  &rarr;  buka http://localhost:5173</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Tanya Jawab</span>
+            <h2>Pertanyaan yang Sering Ditanyakan Pemula</h2>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Apakah project ini 100% gratis dan perlu kartu kredit?</summary>
+              <p>
+                100% gratis dan tidak memerlukan kartu kredit apa pun. Semua berjalan lokal di
+                laptopmu memakai akses resmi <strong>Development + Threads Tester</strong> dari Meta.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Apakah token dan data postinganku aman? Apakah terkirim ke server luar?</summary>
+              <p>
+                Tidak ada server perantara. Token hanya disimpan di file <code>.env</code> di
+                laptopmu sendiri (diblokir oleh <code>.gitignore</code>), dan komunikasi hanya terjadi
+                langsung dari laptopmu ke API resmi <code>graph.threads.net</code>.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Saya error "OAuthException" atau gagal menarik data saat pertama sync, kenapa?</summary>
+              <p>
+                Penyebab paling sering adalah belum menekan tombol <strong>Accept</strong> pada
+                undangan tester di Threads (<a href="#meta-api">Tahap 4 di atas</a>), atau menyalin
+                token dengan spasi tambahan. Jalankan <code>npm run setup -- --check</code> untuk
+                melihat diagnosa lengkapnya.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Kenapa token perlu di-refresh setiap 60 hari?</summary>
+              <p>
+                Meta memberi masa aktif maksimal 60 hari untuk <em>long-lived token</em>. Sebelum
+                masa berlakunya habis (tanggalnya bisa dicek di tombol <strong>API</strong> pada header
+                dashboard), cukup jalankan <code>npm run threads:token -- --refresh</code>.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Bolehkah memakai foto/ilustrasi karakter sendiri di halaman Overview?</summary>
+              <p>
+                Bisa! Klik ikon gerigi (<strong>Pengaturan</strong>) di kanan atas dashboard untuk
+                memilih 5 ilustrasi preset yang tersedia atau unggah gambarmu sendiri dengan fitur
+                crop otomatis rasio 4:5 (480&times;600 px).
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>Threads Insight Studio Official API</strong> · Dirilis di bawah lisensi MIT.
+        </div>
+        <div class="footer-links">
+          <a href="./meta-threads-api-setup.md">Panduan Markdown</a>
+          <span>·</span>
+          <a href="https://www.threads.com/@hudagraph" target="_blank" rel="noreferrer">
+            Built by @hudagraph
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Pratinjau gambar diperbesar">
+      <div class="lightbox-backdrop" data-close-lightbox></div>
+      <div class="lightbox-panel">
+        <div class="lightbox-head">
+          <p id="lightbox-caption"></p>
+          <button type="button" class="btn btn-outline btn-xs" data-close-lightbox>Tutup (Esc)</button>
+        </div>
+        <div class="lightbox-body">
+          <img id="lightbox-img" src="" alt="Screenshot diperbesar" />
+        </div>
+      </div>
+    </div>
+
+    <script src="./main.js"></script>
+  </body>
+</html>
