@@ -71,10 +71,14 @@ Kamu **tidak perlu membuka atau mengedit file `.env` secara manual**. Wizard ini
 > Saat `npm run setup` menanyakan ID/Token, langsung tekan **Enter** untuk melewati — lalu lanjut ke Langkah 3 dan klik tombol **Coba Data Demo** di layar Overview! Kamu bisa jalankan `npm run setup` lagi kapan saja saat sudah siap menghubungkan akunmu sendiri.
 
 ### Langkah 3 — Jalankan Dashboard Lokal
-```bash
-npm run dev
-```
-Buka browser ke `http://localhost:5173`.
+- **Cara Paling Praktis (Tanpa Ketik Perintah):**
+  - **Windows:** cukup **double-click `Start-Threads-Studio.bat`** di folder project (bisa juga dibuatkan shortcut ke Desktop). Server otomatis menyala dan browser langsung terbuka ke dashboard!
+  - **macOS:** **double-click `Start-Threads-Studio.command`**.
+- **Atau lewat Terminal:**
+  ```bash
+  npm start        # nyalakan server & otomatis buka browser
+  # atau: npm run dev
+  ```
 - Klik **Sync Threads** di kanan atas kapan saja untuk menarik metrik terbaru.
 - Klik **Export JSON** di kiri bawah sidebar untuk backup lokal.
 - Kapan saja ingin mengecek kesehatan setup, jalankan `npm run setup -- --check`.

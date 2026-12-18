@@ -5,6 +5,7 @@
   "private": true,
   "description": "Local-first Threads analytics, automated performance audit, growth tracker & minimalist idea bank powered by the official Meta Threads Graph API v1.0.",
   "scripts": {
+    "start": "node scripts/launch-app.mjs",
     "setup": "node scripts/setup-wizard.mjs",
     "install:app": "npm --prefix app install",
     "dev": "npm --prefix app run dev",
