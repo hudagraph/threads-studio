@@ -3,7 +3,7 @@
 Dashboard analitik Threads **local-first**, cepat, dan **100% otomatis** berbasis **Meta Threads Graph API v1.0** — dirancang untuk memantau performa konten, audit pola tanpa tagging manual, melacak pertumbuhan akun, dan menyusun Bank Ide ringkas siap salin.
 
 > **100% Gratis · Tanpa Meta App Review · Lokal di Laptopmu · Ramah Pemula**
-> Open-Source Community Edition · Built by [@hudagraph](https://www.threads.com/@hudagraph) · [Panduan Visual & Showcase (Web)](https://hudagraph.github.io/threads-insight-studio-official-api/)
+> Open-Source Community Edition · Built by [@hudagraph](https://www.threads.com/@hudagraph) · [Panduan Visual & Showcase (Web)](https://hudagraph.github.io/threads-studio/)
 
 ---
 
@@ -50,8 +50,8 @@ Tidak perlu pengalaman coding mendalam atau server berbayar. Cukup ikuti 4 langk
      - **macOS:** buka **Terminal**, ketik `cd ` lalu seret folder hasil ekstrak ke jendela Terminal, tekan Enter.
 - **Cara B (Dengan Git):**
   ```bash
-  git clone https://github.com/hudagraph/threads-insight-studio-official-api.git
-  cd threads-insight-studio-official-api
+  git clone https://github.com/hudagraph/threads-studio.git
+  cd threads-studio
   ```
 
 ### Langkah 2 — Jalankan Setup Wizard (1 Perintah)
