@@ -102,10 +102,40 @@ function readJsonBody(
   });
 }
 
+/** Browsers send Origin on cross-site writes; only the dashboard itself may call the local API. */
+function isForeignOrigin(req: IncomingMessage): boolean {
+  const origin = req.headers.origin;
+  if (!origin) return req.headers['sec-fetch-site'] === 'cross-site';
+  try {
+    return new URL(origin).host !== req.headers.host;
+  } catch {
+    return true;
+  }
+}
+
+function isReadableCollection(filePath: string): boolean {
+  if (!fs.existsSync(filePath)) return true;
+  try {
+    return Array.isArray(JSON.parse(fs.readFileSync(filePath, 'utf8')));
+  } catch {
+    return false;
+  }
+}
+
 function localDataSyncPlugin(): Plugin {
   return {
     name: 'threads-studio-local-data-sync',
     configureServer(server) {
+      server.middlewares.use('/api', (req, res, next) => {
+        if (!isForeignOrigin(req)) {
+          next();
+          return;
+        }
+        res.statusCode = 403;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({ error: 'Permintaan dari situs lain ditolak.' }));
+      });
+
       server.middlewares.use('/api/profile', (req, res, next) => {
         if (req.method !== 'GET') {
           next();
@@ -239,7 +269,7 @@ function localDataSyncPlugin(): Plugin {
         const rawPath = (req.url || '/').split('?')[0].replace(/^\/+/, '');
         const collection = rawPath.split('/')[0];
 
-        if (!collection || !(collection in COLLECTION_FILES)) {
+        if (!collection || !Object.hasOwn(COLLECTION_FILES, collection)) {
           res.statusCode = 404;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify({ error: `Unknown collection: ${collection || 'empty'}` }));
@@ -258,18 +288,20 @@ function localDataSyncPlugin(): Plugin {
               return;
             }
             const parsed = JSON.parse(fs.readFileSync(targetPath, 'utf8'));
-            const rows = Array.isArray(parsed) ? parsed : [];
+            if (!Array.isArray(parsed)) {
+              throw new Error(`${COLLECTION_FILES[collection]} bukan array JSON`);
+            }
+            const rows = parsed;
             const queryIdx = (req.url || '').indexOf('?');
             const params = new URLSearchParams(
               queryIdx >= 0 ? (req.url || '').slice(queryIdx + 1) : ''
             );
             const rawOffset = Number(params.get('offset') || 0);
-            const rawLimit = params.get('limit') !== null ? Number(params.get('limit')) : 200;
+            // No limit = all rows: the dashboard writes back the full collection it loaded
+            const rawLimit = params.has('limit') ? Number(params.get('limit')) : rows.length;
             const offset = Number.isFinite(rawOffset) && rawOffset >= 0 ? Math.floor(rawOffset) : 0;
             const limit =
-              Number.isFinite(rawLimit) && rawLimit > 0
-                ? Math.min(500, Math.floor(rawLimit))
-                : 200;
+              Number.isFinite(rawLimit) && rawLimit > 0 ? Math.floor(rawLimit) : rows.length;
             const sliced = rows.slice(offset, offset + limit);
 
             res.statusCode = 200;
@@ -290,6 +322,16 @@ function localDataSyncPlugin(): Plugin {
               res.statusCode = 400;
               res.setHeader('Content-Type', 'application/json');
               res.end(JSON.stringify({ error: 'Request body must be a JSON array' }));
+              return;
+            }
+            if (!isReadableCollection(targetPath)) {
+              res.statusCode = 409;
+              res.setHeader('Content-Type', 'application/json');
+              res.end(
+                JSON.stringify({
+                  error: `data/${COLLECTION_FILES[collection]} rusak dan tidak ditimpa. Perbaiki atau pindahkan file itu dulu.`,
+                })
+              );
               return;
             }
             atomicWriteJson(targetPath, parsed);

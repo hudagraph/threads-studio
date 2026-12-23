@@ -159,19 +159,28 @@ function tryParseJsonIdeas(text: string): Array<{ text: string; replies: string[
     results.push({ text: mainText, replies });
   }
 
-  return results;
+  // e.g. a stray "[1]" inside prose is valid JSON but holds no ideas
+  return results.length > 0 ? results : null;
 }
+
+/** Matches a "POST:" / "**REPLY 2:**" marker, or the bare word alone on its line. */
+function markerRe(word: string): RegExp {
+  return new RegExp(
+    `^[ \\t]*(?:[-*][ \\t]+)?(?:\\*\\*)?${word}(?:\\*\\*)?[ \\t]*(?::(?:\\*\\*)?|(?=\\r?$))`,
+    'im'
+  );
+}
+
+const POST_MARKER = markerRe('POST');
+const REPLY_MARKER = markerRe('REPLY(?:[ \\t]*#?\\d+)?');
 
 function parseStructuredBlock(block: string): { text: string; replies: string[] } | null {
   const cleaned = block.trim();
   if (!cleaned) return null;
 
-  // Match explicit POST: / REPLY: markers (tolerates bold **POST:** or bullet prefixes)
-  const postHeaderRe = /^\s*(?:\*\*|[-*]\s*)?POST\s*:?\*?\*?\s*/im;
-  const replySplitRe = /^\s*(?:\*\*|[-*]\s*)?REPLY(?:\s*#?\d+)?\s*:?\*?\*?\s*/im;
-
-  const withoutPostPrefix = cleaned.replace(postHeaderRe, '');
-  const parts = withoutPostPrefix.split(replySplitRe);
+  // Ordinary sentences such as "Posting tiap hari" or "Reply di bawah ya" are not markers
+  const withoutPostPrefix = cleaned.replace(POST_MARKER, '');
+  const parts = withoutPostPrefix.split(REPLY_MARKER);
   const mainText = (parts[0] || '').trim();
   if (!mainText) return null;
 
@@ -184,8 +193,7 @@ function parseStructuredBlock(block: string): { text: string; replies: string[] 
 }
 
 function parseStructuredIdeas(text: string): Array<{ text: string; replies: string[] }> | null {
-  const markerRe = /^===\s*IDE\b[^=\r\n]*===\s*$/gim;
-  if (!markerRe.test(text)) {
+  if (!/^===\s*IDE\b[^=\r\n]*===\s*$/im.test(text)) {
     return null;
   }
 
@@ -196,7 +204,7 @@ function parseStructuredIdeas(text: string): Array<{ text: string; replies: stri
     const chunk = rawBlocks[i].trim();
     if (!chunk) continue;
     // Skip conversational AI preamble before the first === IDE === delimiter unless it contains POST:
-    if (i === 0 && !/^\s*(?:\*\*)?POST\s*:/im.test(chunk)) {
+    if (i === 0 && !POST_MARKER.test(chunk)) {
       continue;
     }
     const parsed = parseStructuredBlock(chunk);
@@ -266,14 +274,14 @@ export function parseImportedIdeas(
     })),
   });
 
-  const jsonParsed = tryParseJsonIdeas(unwrapped);
-  if (jsonParsed) {
-    return makeCandidates(jsonParsed, 'json');
-  }
-
   const structuredParsed = parseStructuredIdeas(unwrapped);
   if (structuredParsed) {
     return makeCandidates(structuredParsed, 'structured-md');
+  }
+
+  const jsonParsed = tryParseJsonIdeas(unwrapped);
+  if (jsonParsed) {
+    return makeCandidates(jsonParsed, 'json');
   }
 
   const mdFallback = parseMarkdownFallback(unwrapped);

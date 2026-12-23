@@ -96,7 +96,7 @@ Jika kamu lebih suka membuat `.env` secara manual atau perlu diagnosa/refresh to
    # Upgrade token ke long-lived token (60 hari)
    npm run threads:token -- --exchange
 
-   # Perpanjang token sebelum 60 hari habis
+   # Perpanjang token manual (biasanya otomatis saat sync jika sisa <= 30 hari)
    npm run threads:token -- --refresh
 
    # Tarik post, profil & snapshot terbaru dari terminal

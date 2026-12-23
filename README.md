@@ -111,7 +111,7 @@ Hasil laporan tersimpan di `reports/audit-latest.md`.
 - **Apakah harus paham coding?**
   Tidak. Selama Node.js terpasang, kamu hanya perlu menjalankan `npm run setup` sekali lalu `npm run dev` setiap kali ingin membuka dashboard.
 - **Kenapa token perlu di-refresh tiap 60 hari?**
-  Itu aturan keamanan standar dari Meta. Sebelum masa berlaku 60 hari habis (tanggalnya terlihat di tombol **API** di header), jalankan `npm run threads:token -- --refresh` di terminal.
+  Itu aturan keamanan standar dari Meta. Tapi kamu tidak perlu mengurusnya manual: token otomatis diperpanjang setiap kali **Sync Threads** saat sisa masa berlakunya 30 hari atau kurang (tanggalnya terlihat di tombol **API** di header). Kalau token sempat kedaluwarsa karena lama tidak sync, buat token baru lalu jalankan `npm run setup` lagi.
 - **Kalau gagal atau bingung saat setup, harus cek apa?**
   Jalankan `npm run setup -- --check` di terminal dan lihat tabel solusi di bagian bawah [docs/meta-threads-api-setup.md](docs/meta-threads-api-setup.md).
 
@@ -141,6 +141,7 @@ threads/
 │   ├── sync-threads.mjs         # Tarik post, insights, profil & snapshot akun
 │   ├── threads-token.mjs        # Verifikasi, upgrade (60 hari) & refresh token
 │   └── generate-audit.mjs       # Generate laporan audit otomatis
+├── tests/                       # Tes otomatis (npm test)
 ├── strategy/                    # Template catatan brand, pilar konten & hook library
 ├── .env.example                 # Template konfigurasi kredensial Meta Threads API
 └── package.json

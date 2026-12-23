@@ -6,6 +6,7 @@ import {
   formatDateShort,
   formatNumber,
   summarizeWorkspace,
+  todayWib,
 } from '../utils/analytics';
 
 interface GrowthTabProps {
@@ -24,7 +25,7 @@ export function GrowthTab({ data, onAddSnapshot, onDeleteSnapshot }: GrowthTabPr
   const [chartMode, setChartMode] = useState<'followers' | 'views7d'>('followers');
   const [viewsRange, setViewsRange] = useState<7 | 30 | 90>(7);
   const [showManualForm, setShowManualForm] = useState(false);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(todayWib);
   const [followers, setFollowers] = useState(summary.latestFollowers || 0);
   const [views7d, setViews7d] = useState(summary.latestViews7d || 0);
 

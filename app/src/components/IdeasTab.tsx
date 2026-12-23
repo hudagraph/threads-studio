@@ -39,7 +39,7 @@ export function IdeasTab({
   onUpdateIdea,
   onDeleteIdea,
 }: IdeasTabProps) {
-  const [newText, setNewText] = useState(prefillText);
+  const [newText, setNewText] = useState('');
   const [newReplies, setNewReplies] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copyError, setCopyError] = useState('');
@@ -54,9 +54,15 @@ export function IdeasTab({
   // Sync incoming prefill when user clicks "Jadikan Inspirasi di Bank Ide"
   useEffect(() => {
     if (prefillText) {
-      setNewText(prefillText);
+      appendToDraft(prefillText);
+      onClearPrefill?.();
     }
-  }, [prefillText]);
+  }, [prefillText, onClearPrefill]);
+
+  // Never replace a draft that is still being written
+  function appendToDraft(text: string) {
+    setNewText((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text));
+  }
 
   const topPosts = useMemo(
     () =>
@@ -89,7 +95,6 @@ export function IdeasTab({
     });
     setNewText('');
     setNewReplies([]);
-    onClearPrefill?.();
   }
 
   function startEdit(item: IdeaItem) {
@@ -131,7 +136,7 @@ export function IdeasTab({
 
   function usePostAsTemplate(post: PostRecord) {
     const firstLine = post.text.split('\n')[0]?.trim() || post.text.slice(0, 90);
-    setNewText(`[Ide lanjutan dari post ${formatCompact(post.metrics.views)} views]\n${firstLine}\n\n`);
+    appendToDraft(`[Ide lanjutan dari post ${formatCompact(post.metrics.views)} views]\n${firstLine}\n\n`);
   }
 
   return (

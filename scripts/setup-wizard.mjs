@@ -161,7 +161,10 @@ async function runInteractiveWizard() {
   const updates = {};
   if (enteredAppId) updates.THREADS_APP_ID = enteredAppId;
   if (enteredAppSecret) updates.THREADS_APP_SECRET = enteredAppSecret;
-  if (enteredToken) updates.THREADS_ACCESS_TOKEN = enteredToken;
+  if (enteredToken) {
+    updates.THREADS_ACCESS_TOKEN = enteredToken;
+    updates.THREADS_TOKEN_EXPIRES_AT = ''; // Expiry of the previous token no longer applies
+  }
 
   if (Object.keys(updates).length > 0) {
     upsertEnv(updates);

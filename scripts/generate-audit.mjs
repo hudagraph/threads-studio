@@ -129,8 +129,8 @@ function renderBreakdownTable(title, rows) {
 
 function truncateText(str, max = 60) {
   const clean = String(str || '').replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  return `${clean.slice(0, max - 1)}…`;
+  const short = clean.length <= max ? clean : `${clean.slice(0, max - 1)}…`;
+  return short.replace(/\\/g, '\\\\').replace(/\|/g, '\\|'); // Keep Markdown table cells intact
 }
 
 function main() {

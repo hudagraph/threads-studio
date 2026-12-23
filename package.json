@@ -12,6 +12,7 @@
     "landing": "node scripts/serve-landing.mjs",
     "build": "npm --prefix app run build",
     "typecheck": "npm --prefix app run typecheck",
+    "test": "node --test --test-force-exit tests/ideaImport.test.mjs tests/mergePending.test.mjs tests/sync.test.mjs tests/local-api.test.mjs",
     "sync": "node scripts/sync-threads.mjs",
     "threads:token": "node scripts/threads-token.mjs",
     "audit": "node scripts/generate-audit.mjs"
