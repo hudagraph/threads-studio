@@ -58,7 +58,7 @@ export function ApiStatusModal({
                 <p className="mt-1 text-zinc-600">
                   {configured
                     ? threadsStatus?.tokenExpiresAt
-                      ? `Token berlaku hingga ${threadsStatus.tokenExpiresAt.slice(0, 10)}.`
+                      ? `Token berlaku hingga ${threadsStatus.tokenExpiresAt.slice(0, 10)}, diperpanjang otomatis saat Sync.`
                       : 'Siap menarik post, insights (views, likes, replies, reposts, quotes, shares) & snapshot follower.'
                     : 'Cara termudah untuk pemula: jalankan "npm run setup" di terminal — wizard akan menuntunmu mengisi .env tanpa salah format, lalu otomatis menarik data pertama.'}
                 </p>
@@ -115,7 +115,7 @@ export function ApiStatusModal({
                 <code className="font-semibold text-[#111111]">
                   npm run threads:token -- --refresh
                 </code>{' '}
-                — perpanjang masa aktif long-lived token (60 hari)
+                — perpanjang token manual (biasanya sudah otomatis saat Sync)
               </li>
             </ul>
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">

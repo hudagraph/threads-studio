@@ -1,4 +1,5 @@
 import type { AccountProfile, StudioSettings, WorkspaceData } from '../types/threads';
+import { mergePending } from '../utils/mergePending';
 
 export type CollectionKey = keyof WorkspaceData;
 export type StorageMode = 'local-files' | 'browser-localstorage';
@@ -40,34 +41,114 @@ function writeLocalFallback(key: CollectionKey, items: unknown[]): void {
   }
 }
 
-async function fetchCollection<T>(key: CollectionKey): Promise<{ items: T[]; fromApi: boolean }> {
+type Row<K extends CollectionKey> = WorkspaceData[K][number];
+
+/** Edits that never reached the file on disk, kept until the local server accepts them. */
+interface PendingEdits<T> {
+  baseIds: string[];
+  items: T[];
+}
+
+const pendingKey = (key: CollectionKey) => `${LOCAL_STORAGE_PREFIX}pending_${key}`;
+
+function readPending<T>(key: CollectionKey): PendingEdits<T> | null {
   try {
-    const res = await fetch(`/api/data/${key}`, { cache: 'no-store' });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    const data = await res.json();
-    if (!Array.isArray(data)) {
-      throw new Error('Invalid array payload');
-    }
-    writeLocalFallback(key, data);
-    return { items: data as T[], fromApi: true };
+    const parsed = JSON.parse(window.localStorage.getItem(pendingKey(key)) || 'null');
+    return Array.isArray(parsed?.items) && Array.isArray(parsed?.baseIds) ? parsed : null;
   } catch {
-    return { items: readLocalFallback<T>(key), fromApi: false };
+    return null;
+  }
+}
+
+function writePending<T>(key: CollectionKey, pending: PendingEdits<T>): boolean {
+  try {
+    window.localStorage.setItem(pendingKey(key), JSON.stringify(pending));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearPending(key: CollectionKey): void {
+  try {
+    window.localStorage.removeItem(pendingKey(key));
+  } catch {
+    // Storage unavailable: nothing was stored either
+  }
+}
+
+async function getRows<K extends CollectionKey>(key: K): Promise<Row<K>[]> {
+  const res = await fetch(`/api/data/${key}`, { cache: 'no-store' });
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error('Invalid array payload');
+  return data;
+}
+
+async function putRows(key: CollectionKey, items: unknown[]): Promise<void> {
+  const res = await fetch(`/api/data/${key}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(items),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error || `HTTP ${res.status}`);
+  }
+}
+
+/** Collections whose in-memory copy came from disk, so writing them back in full is safe. */
+const loadedFromDisk = new Set<CollectionKey>();
+
+/** Reads the file and folds in any pending edits, writing the result back. */
+async function reconcile<K extends CollectionKey>(key: K): Promise<Row<K>[]> {
+  const disk = await getRows(key);
+  const pending = readPending<Row<K>>(key);
+  let rows = disk;
+  if (pending) {
+    rows = mergePending(disk, pending.items, pending.baseIds);
+    await putRows(key, rows);
+    clearPending(key);
+  }
+  loadedFromDisk.add(key);
+  writeLocalFallback(key, rows);
+  return rows;
+}
+
+async function fetchCollection<K extends CollectionKey>(
+  key: K
+): Promise<{ items: Row<K>[]; fromApi: boolean }> {
+  try {
+    return { items: await reconcile(key), fromApi: true };
+  } catch (err) {
+    loadedFromDisk.delete(key);
+    const pending = readPending<Row<K>>(key);
+    if (pending) return { items: pending.items, fromApi: false };
+    const items = readLocalFallback<Row<K>>(key);
+    if ((err as { status?: number }).status === 500 && items.length > 0) {
+      // The file itself is damaged: keep the last good copy so it can be restored to disk
+      writePending(key, { baseIds: items.map((item) => item.id), items });
+    }
+    return { items, fromApi: false };
   }
 }
 
 export async function loadWorkspace(): Promise<{
   data: WorkspaceData;
   storageMode: StorageMode;
+  /** Files that could not be read although the local server responds */
+  unreadable: CollectionKey[];
 }> {
   const [postsRes, snapshotsRes, ideasRes] = await Promise.all([
-    fetchCollection<WorkspaceData['posts'][number]>('posts'),
-    fetchCollection<WorkspaceData['snapshots'][number]>('snapshots'),
-    fetchCollection<WorkspaceData['ideas'][number]>('ideas'),
+    fetchCollection('posts'),
+    fetchCollection('snapshots'),
+    fetchCollection('ideas'),
   ]);
-
-  const anyApi = postsRes.fromApi || snapshotsRes.fromApi || ideasRes.fromApi;
+  const results = { posts: postsRes, snapshots: snapshotsRes, ideas: ideasRes };
+  const failedKeys = (Object.keys(results) as CollectionKey[]).filter(
+    (key) => !results[key].fromApi
+  );
+  const anyApi = failedKeys.length < 3;
 
   return {
     data: {
@@ -76,26 +157,54 @@ export async function loadWorkspace(): Promise<{
       ideas: ideasRes.items,
     },
     storageMode: anyApi ? 'local-files' : 'browser-localstorage',
+    unreadable: anyApi ? failedKeys : [],
   };
 }
 
-export async function saveCollection<K extends CollectionKey>(
+export interface SaveResult<K extends CollectionKey> {
+  mode: StorageMode;
+  /** Set when edits were merged with newer data on disk; replaces the in-memory copy */
+  merged?: WorkspaceData[K];
+  error?: string;
+}
+
+const saveQueues = new Map<CollectionKey, Promise<unknown>>();
+
+/** Saves run one at a time per collection so an older save can never land last. */
+export function saveCollection<K extends CollectionKey>(
   key: K,
   items: WorkspaceData[K]
-): Promise<StorageMode> {
-  writeLocalFallback(key, items);
+): Promise<SaveResult<K>> {
+  const run = (saveQueues.get(key) ?? Promise.resolve()).then(() => saveNow(key, items));
+  saveQueues.set(key, run);
+  return run;
+}
+
+async function saveNow<K extends CollectionKey>(
+  key: K,
+  items: WorkspaceData[K]
+): Promise<SaveResult<K>> {
+  const previous = readPending<Row<K>>(key);
+  const baseIds = previous?.baseIds ?? readLocalFallback<Row<K>>(key).map((item) => item.id);
+  const safeToOverwrite = loadedFromDisk.has(key) && !previous;
+  const stored = writePending<Row<K>>(key, { baseIds, items: items as Row<K>[] });
+
   try {
-    const res = await fetch(`/api/data/${key}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(items),
-    });
-    if (!res.ok) {
-      return 'browser-localstorage';
+    if (safeToOverwrite) {
+      await putRows(key, items);
+      clearPending(key);
+      writeLocalFallback(key, items);
+      return { mode: 'local-files' };
     }
-    return 'local-files';
-  } catch {
-    return 'browser-localstorage';
+    if (!stored) throw new Error('data di file belum terbaca');
+    const merged = (await reconcile(key)) as WorkspaceData[K];
+    return { mode: 'local-files', merged };
+  } catch (err) {
+    const reason = (err as Error).message;
+    return {
+      mode: 'browser-localstorage',
+      error: stored ? reason : `${reason}; penyimpanan browser juga gagal, segera Export JSON`,
+    };
   }
 }
 
@@ -114,11 +223,14 @@ export interface ThreadsSyncResult {
   added: number;
   updated: number;
   skipped: number;
+  failed: number;
+  snapshotSaved: boolean;
+  tokenRefreshed: boolean;
   totalPosts: number;
   followersCount: number | null;
-  views7d: number;
-  views30d?: number;
-  views90d?: number;
+  views7d: number | null;
+  views30d: number | null;
+  views90d: number | null;
 }
 
 export async function getAccountProfile(): Promise<AccountProfile> {

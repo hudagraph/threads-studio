@@ -772,9 +772,9 @@ Jalankan: <span class="t-cmd">npm run dev</span>  &rarr;  buka http://localhost:
             <details class="faq-item">
               <summary>Kenapa token perlu di-refresh setiap 60 hari?</summary>
               <p>
-                Meta memberi masa aktif maksimal 60 hari untuk <em>long-lived token</em>. Sebelum
-                masa berlakunya habis (tanggalnya bisa dicek di tombol <strong>API</strong> pada header
-                dashboard), cukup jalankan <code>npm run threads:token -- --refresh</code>.
+                Meta memberi masa aktif maksimal 60 hari untuk <em>long-lived token</em>. Token
+                diperpanjang otomatis saat <strong>Sync Threads</strong> kalau sisa masa berlakunya 30 hari
+                atau kurang (tanggalnya bisa dicek di tombol <strong>API</strong> pada header dashboard).
               </p>
             </details>
 

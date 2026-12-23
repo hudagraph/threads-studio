@@ -152,6 +152,11 @@ export function getFormatLabel(mediaType: MediaType): string {
   }
 }
 
+/** Calendar date (YYYY-MM-DD) in WIB, same basis as the synced snapshots. */
+export function todayWib(): string {
+  return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 export function getWibTimeSlot(isoDate: string): string {
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return 'Tidak diketahui';

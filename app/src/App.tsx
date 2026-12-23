@@ -35,7 +35,7 @@ import {
   uploadCustomHeroImage,
   type ThreadsSyncStatus,
 } from './services/storage';
-import { formatCompact } from './utils/analytics';
+import { formatCompact, todayWib } from './utils/analytics';
 import { Sidebar, type ActiveTab } from './components/Sidebar';
 import { OverviewTab } from './components/OverviewTab';
 import { ContentAuditTab } from './components/ContentAuditTab';
@@ -99,6 +99,12 @@ export function App() {
         setStorageMode(res.storageMode);
         setProfile(prof);
         setStudioSettings(settingsRes);
+        if (res.unreadable.length > 0) {
+          setSyncNotice({
+            type: 'err',
+            text: `Gagal membaca ${res.unreadable.map((key) => `data/${key}.json`).join(', ')}. Yang tampil adalah salinan terakhir di browser, dan file aslinya tidak akan ditimpa.`,
+          });
+        }
         setLoading(false);
         if (res.storageMode === 'local-files') {
           void getThreadsApiStatus().then((st) => {
@@ -179,11 +185,16 @@ export function App() {
       return;
     }
     setData((prev) => ({ ...prev, [key]: nextItems }));
-    const savedMode = await saveCollection(key, nextItems);
-    if (storageMode === 'local-files' && savedMode === 'browser-localstorage') {
+    const saved = await saveCollection(key, nextItems);
+    if (saved.merged) {
+      const merged = saved.merged;
+      // Skip if the user edited again meanwhile; that newer save is already queued
+      setData((prev) => (prev[key] === nextItems ? { ...prev, [key]: merged } : prev));
+    }
+    if (storageMode === 'local-files' && saved.mode === 'browser-localstorage') {
       setSyncNotice({
         type: 'err',
-        text: 'Perubahan tersimpan sementara di browser karena server lokal tidak merespons. Pastikan "npm run dev" masih berjalan.',
+        text: `Perubahan baru tersimpan sementara di browser, belum ke file (${saved.error}). Akan disimpan otomatis setelah server lokal normal dan halaman dimuat ulang.`,
       });
     }
   }
@@ -217,10 +228,16 @@ export function App() {
       setProfile(prof);
       setDemoMode(false);
       if (st) setThreadsStatus(st);
-      setSyncNotice({
-        type: 'ok',
-        text: `Sync ${result.username} berhasil: ${result.fetched} item ditarik (${result.added} baru, ${result.updated} update).`,
-      });
+      const problems = [
+        result.failed > 0 ? `metrik ${result.failed} post gagal ditarik (angka lama dipertahankan)` : '',
+        result.snapshotSaved ? '' : 'statistik akun gagal ditarik (snapshot hari ini tidak disimpan)',
+      ].filter(Boolean);
+      const summaryText = `Sync ${result.username}: ${result.fetched} item ditarik (${result.added} baru, ${result.updated} update)`;
+      setSyncNotice(
+        problems.length > 0
+          ? { type: 'err', text: `${summaryText}, tapi ${problems.join(' dan ')}. Coba sync lagi nanti.` }
+          : { type: 'ok', text: `${summaryText}.` }
+      );
     } catch (err) {
       setSyncNotice({
         type: 'err',
@@ -236,7 +253,7 @@ export function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${activeProfile.username || 'threads'}-insight-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${activeProfile.username || 'threads'}-insight-backup-${todayWib()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -503,20 +520,23 @@ export function App() {
                   />
                 </div>
               )}
-              {activeTab === 'ideas' && (
-                <div className="lg:h-full lg:overflow-y-auto lg:pr-1">
-                  <IdeasTab
-                    posts={activeData.posts}
-                    ideas={activeData.ideas}
-                    prefillText={ideaPrefill}
-                    onClearPrefill={() => setIdeaPrefill('')}
-                    onAddIdea={handleAddIdea}
-                    onImportIdeas={handleImportIdeas}
-                    onUpdateIdea={handleUpdateIdea}
-                    onDeleteIdea={handleDeleteIdea}
-                  />
-                </div>
-              )}
+              {/* Stays mounted so unsaved drafts survive switching tabs */}
+              <div
+                className={
+                  activeTab === 'ideas' ? 'lg:h-full lg:overflow-y-auto lg:pr-1' : 'hidden'
+                }
+              >
+                <IdeasTab
+                  posts={activeData.posts}
+                  ideas={activeData.ideas}
+                  prefillText={ideaPrefill}
+                  onClearPrefill={() => setIdeaPrefill('')}
+                  onAddIdea={handleAddIdea}
+                  onImportIdeas={handleImportIdeas}
+                  onUpdateIdea={handleUpdateIdea}
+                  onDeleteIdea={handleDeleteIdea}
+                />
+              </div>
             </div>
           )}
         </div>

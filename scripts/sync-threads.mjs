@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENV_PATH, ROOT_DIR, loadEnv, upsertEnv } from './lib/env.mjs';
+import { todayWib } from './lib/date.mjs';
 import { fetchGraphJson as fetchApiJson } from './lib/http.mjs';
+import { refreshToken, shouldRefreshToken } from './lib/token.mjs';
 
 const GRAPH_V1 = 'https://graph.threads.net/v1.0';
 const DATA_DIR = path.join(ROOT_DIR, 'data');
@@ -21,7 +23,10 @@ export class SetupRequiredError extends Error {
 function readJsonArray(filePath) {
   if (!fs.existsSync(filePath)) return [];
   const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  return Array.isArray(parsed) ? parsed : [];
+  if (!Array.isArray(parsed)) {
+    throw new Error(`${path.basename(filePath)} bukan array JSON. Sync dibatalkan agar isinya tidak tertimpa.`);
+  }
+  return parsed;
 }
 
 function atomicWriteJson(filePath, payload) {
@@ -42,17 +47,11 @@ function atomicWriteJson(filePath, payload) {
 }
 
 function parseInsightsArray(data) {
-  const result = {
-    views: 0,
-    likes: 0,
-    replies: 0,
-    reposts: 0,
-    quotes: 0,
-    shares: 0,
-  };
+  // Only metrics the API actually returned; missing ones keep their previously saved value.
+  const result = {};
   for (const item of data || []) {
-    const val = item?.total_value?.value ?? item?.values?.[0]?.value ?? 0;
-    if (item?.name) {
+    const val = item?.total_value?.value ?? item?.values?.[0]?.value;
+    if (item?.name && val !== undefined && val !== null) {
       result[item.name] = Number(val) || 0;
     }
   }
@@ -130,7 +129,7 @@ async function fetchViewsRange(userId, accessToken, startSec, endSec) {
   const url = `${GRAPH_V1}/${encodeURIComponent(userId)}/threads_insights?metric=views&since=${startSec}&until=${endSec}&access_token=${encodeURIComponent(accessToken)}`;
   const res = await fetchApiJson(url);
   const node = (res.data || []).find((d) => d.name === 'views');
-  if (!node) return 0;
+  if (!node) throw new Error('Metrik views tidak tersedia');
   const val =
     node?.total_value?.value ??
     (Array.isArray(node?.values)
@@ -150,13 +149,10 @@ async function fetchViews90d(userId, accessToken, nowSec) {
       [nowSec - 60 * daySec, nowSec - 30 * daySec],
       [nowSec - 30 * daySec, nowSec],
     ];
+    // A partial sum would look like a real drop, so any failed slice fails the whole metric
     let total = 0;
     for (const [s, e] of slices) {
-      try {
-        total += await fetchViewsRange(userId, accessToken, s, e);
-      } catch {
-        // Ignore individual slice failure
-      }
+      total += await fetchViewsRange(userId, accessToken, s, e);
     }
     return total;
   }
@@ -166,10 +162,11 @@ async function fetchAccountSnapshotMetrics(userId, accessToken) {
   const nowSec = Math.floor(Date.now() / 1000);
   const daySec = 24 * 60 * 60;
 
-  let views7d = 0;
-  let views30d = 0;
-  let views90d = 0;
-  let linkClicks = 0;
+  // null = could not be fetched (distinct from a real 0)
+  let views7d = null;
+  let views30d = null;
+  let views90d = null;
+  let linkClicks = null;
   let followersCount = null;
 
   try {
@@ -188,14 +185,26 @@ async function fetchAccountSnapshotMetrics(userId, accessToken) {
     // Non-fatal
   }
 
+  if (views7d === null) {
+    try {
+      views7d = await fetchViewsRange(userId, accessToken, nowSec - 7 * daySec, nowSec);
+    } catch {
+      // Non-fatal
+    }
+  }
+
   try {
     views30d = await fetchViewsRange(userId, accessToken, nowSec - 30 * daySec, nowSec);
   } catch {
-    views30d = views7d;
+    // Non-fatal
   }
 
-  views90d = await fetchViews90d(userId, accessToken, nowSec);
-  if (views90d < views30d) views90d = views30d;
+  try {
+    views90d = await fetchViews90d(userId, accessToken, nowSec);
+    if (views30d !== null && views90d < views30d) views90d = views30d;
+  } catch {
+    // Non-fatal
+  }
 
   try {
     const folUrl = `${GRAPH_V1}/${encodeURIComponent(userId)}/threads_insights?metric=followers_count&access_token=${encodeURIComponent(accessToken)}`;
@@ -217,13 +226,24 @@ export async function syncThreadsData(options = {}) {
   const dryRun = Boolean(options.dryRun);
 
   const env = loadEnv();
-  const accessToken = String(env.THREADS_ACCESS_TOKEN || '').trim();
+  let accessToken = String(env.THREADS_ACCESS_TOKEN || '').trim();
   if (!accessToken) {
     throw new SetupRequiredError(
       fs.existsSync(ENV_PATH)
         ? 'THREADS_ACCESS_TOKEN masih kosong di .env. Isi token dulu sesuai panduan docs/meta-threads-api-setup.md.'
         : 'File .env belum dibuat. Salin .env.example ke .env dan isi kredensial Meta Threads API.'
     );
+  }
+
+  // 0. Extend the long-lived token before it expires
+  let tokenRefreshed = false;
+  if (!dryRun && shouldRefreshToken(env.THREADS_TOKEN_EXPIRES_AT)) {
+    try {
+      accessToken = (await refreshToken(accessToken)).token;
+      tokenRefreshed = true;
+    } catch {
+      // Non-fatal: the current token is still valid, the next sync tries again
+    }
   }
 
   // 1. Verify profile & user_id
@@ -247,6 +267,7 @@ export async function syncThreadsData(options = {}) {
   // 2. Fetch posts & insights
   const rawNodes = await fetchUserThreadsPaged(accessToken, limit);
   let skipped = 0;
+  let failed = 0;
 
   const enrichedNodes = await mapWithConcurrency(rawNodes, 4, async (node) => {
     if (node.media_type === 'REPOST_FACADE') {
@@ -257,10 +278,9 @@ export async function syncThreadsData(options = {}) {
       const insights = await fetchPostInsights(String(node.id), accessToken);
       return { node, insights };
     } catch {
-      return {
-        node,
-        insights: { views: 0, likes: 0, replies: 0, reposts: 0, quotes: 0, shares: 0 },
-      };
+      // Leave the saved post untouched; the next sync picks it up again
+      failed += 1;
+      return { node, insights: null };
     }
   });
 
@@ -326,26 +346,38 @@ export async function syncThreadsData(options = {}) {
   // 4. Account-level snapshot
   const accountStats = userId
     ? await fetchAccountSnapshotMetrics(userId, accessToken)
-    : { views7d: 0, views30d: 0, views90d: 0, linkClicks: 0, followersCount: null };
+    : { views7d: null, views30d: null, views90d: null, linkClicks: null, followersCount: null };
 
   const workingSnapshots = readJsonArray(SNAPSHOTS_PATH).filter((s) => !s.isSample);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayWib();
 
-  if (accountStats.followersCount !== null || accountStats.views7d > 0) {
-    const snapIdx = workingSnapshots.findIndex((s) => s.date === today);
-    const prevLatest = workingSnapshots[workingSnapshots.length - 1];
+  const snapIdx = workingSnapshots.findIndex((s) => s.date === today);
+  const sameDay = snapIdx >= 0 ? workingSnapshots[snapIdx] : undefined;
+  const previous =
+    sameDay ??
+    workingSnapshots
+      .filter((s) => s.date < today)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .at(-1);
+  // Metrics that failed fall back to the last known value instead of being recorded as 0
+  const followers = accountStats.followersCount ?? previous?.followers ?? null;
+  const views7d = accountStats.views7d ?? previous?.views7d ?? null;
+  const gotFreshStats = accountStats.followersCount !== null || accountStats.views7d !== null;
+  const carriedOver = accountStats.followersCount === null || accountStats.views7d === null;
+  const snapshotSaved = gotFreshStats && followers !== null && views7d !== null;
+
+  if (snapshotSaved) {
     const nextSnap = {
-      id: snapIdx >= 0 ? workingSnapshots[snapIdx].id : `snap_${today.replace(/-/g, '')}`,
+      id: sameDay?.id ?? `snap_${today.replace(/-/g, '')}`,
       date: today,
-      followers:
-        accountStats.followersCount !== null
-          ? accountStats.followersCount
-          : prevLatest?.followers || 0,
-      views7d: accountStats.views7d,
-      views30d: accountStats.views30d,
-      views90d: accountStats.views90d,
-      linkClicks: accountStats.linkClicks,
-      notes: 'Auto-synced via Meta Threads API',
+      followers,
+      views7d,
+      views30d: accountStats.views30d ?? sameDay?.views30d,
+      views90d: accountStats.views90d ?? sameDay?.views90d,
+      linkClicks: accountStats.linkClicks ?? sameDay?.linkClicks,
+      notes: carriedOver
+        ? 'Auto-synced via Meta Threads API (sebagian angka dari snapshot sebelumnya)'
+        : 'Auto-synced via Meta Threads API',
     };
 
     if (snapIdx >= 0) {
@@ -359,7 +391,7 @@ export async function syncThreadsData(options = {}) {
   if (!dryRun) {
     atomicWriteJson(PROFILE_PATH, profilePayload);
     atomicWriteJson(POSTS_PATH, workingPosts);
-    if (accountStats.followersCount !== null || accountStats.views7d > 0) {
+    if (snapshotSaved) {
       atomicWriteJson(SNAPSHOTS_PATH, workingSnapshots);
     }
   }
@@ -373,6 +405,9 @@ export async function syncThreadsData(options = {}) {
     added,
     updated,
     skipped,
+    failed,
+    snapshotSaved,
+    tokenRefreshed,
     totalPosts: workingPosts.length,
     followersCount: accountStats.followersCount,
     views7d: accountStats.views7d,
@@ -399,8 +434,16 @@ async function runCli() {
     console.log(
       `Ditarik: ${result.fetched} item | Baru: ${result.added} | Update: ${result.updated} | Skip repost facade: ${result.skipped}`
     );
-    if (result.followersCount !== null) {
-      console.log(`Snapshot hari ini: ${result.followersCount} followers | 7d views: ${result.views7d}`);
+    if (result.failed > 0) {
+      console.warn(`[Peringatan] Metrik ${result.failed} post gagal ditarik. Angka lama dipertahankan, coba sync lagi nanti.`);
+    }
+    if (result.snapshotSaved) {
+      console.log(`Snapshot hari ini: ${result.followersCount ?? '(gagal ditarik)'} followers | 7d views: ${result.views7d ?? '(gagal ditarik)'}`);
+    } else {
+      console.warn('[Peringatan] Statistik akun gagal ditarik, snapshot hari ini tidak disimpan.');
+    }
+    if (result.tokenRefreshed) {
+      console.log('Token otomatis diperpanjang.');
     }
     if (result.dryRun) {
       console.log('[DRY RUN] Tidak ada perubahan yang ditulis ke data/*.json.');
